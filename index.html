@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Nucora! 🎂</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@300;400&family=JetBrains+Mono:wght@400;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0d0d1a; min-height: 100vh; overflow-x: hidden; font-family: 'Lato', sans-serif; }
+
+  #canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+
+  .container {
+    position: relative; z-index: 10;
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; min-height: 100vh;
+    padding: 2rem 1.5rem; text-align: center;
+  }
+
+  .flag-banner { display: flex; gap: 8px; margin-bottom: 1rem; font-size: 1.8rem; }
+  .turkish-text { font-size: 1.3rem; color: #FFD700; letter-spacing: 0.05em; margin-bottom: 0.3rem; font-family: 'Playfair Display', serif; }
+  .translation { font-size: 0.72rem; color: rgba(255,255,255,0.35); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.9rem; }
+  .title { font-family: 'Playfair Display', serif; font-size: clamp(1.9rem, 6vw, 3.8rem); color: #fff; line-height: 1.1; margin-bottom: 0.4rem; text-shadow: 0 0 40px rgba(255,180,0,0.4); }
+  .title span { color: #FFD700; }
+  .subtitle { font-size: 0.88rem; color: rgba(255,255,255,0.45); font-weight: 300; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 1.2rem; }
+
+  .dates-row { display: flex; gap: 12px; margin-bottom: 1.2rem; flex-wrap: wrap; justify-content: center; }
+  .date-card { border-radius: 12px; padding: 0.7rem 1.2rem; min-width: 135px; }
+  .date-card.today { background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.35); }
+  .date-card.real { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); }
+  .date-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 3px; }
+  .date-card.today .date-label { color: #FFD700; }
+  .date-card.real .date-label { color: rgba(255,255,255,0.35); }
+  .date-value { font-size: 0.95rem; }
+  .date-card.today .date-value { color: #fff; }
+  .date-card.real .date-value { color: rgba(255,255,255,0.5); }
+
+  .early-badge { display: inline-block; background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.28); border-radius: 50px; padding: 3px 13px; font-size: 0.68rem; color: #FFD700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 1.3rem; }
+
+  .music-player {
+    background: #0a0a0f; border: 1px solid rgba(255,215,0,0.25);
+    border-radius: 14px; padding: 0.9rem 1.4rem;
+    max-width: 480px; width: 100%; margin-bottom: 1.3rem;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .play-btn { width: 44px; height: 44px; border-radius: 50%; background: #FFD700; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; transition: transform 0.15s, box-shadow 0.15s; box-shadow: 0 0 16px rgba(255,215,0,0.4); }
+  .play-btn:hover { transform: scale(1.08); box-shadow: 0 0 24px rgba(255,215,0,0.6); }
+  .player-info { flex: 1; text-align: left; }
+  .player-title { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: #FFD700; margin-bottom: 3px; }
+  .player-sub { font-size: 0.68rem; color: rgba(255,255,255,0.35); text-transform: uppercase; letter-spacing: 0.08em; }
+  .visualizer { display: flex; align-items: flex-end; gap: 3px; height: 28px; }
+  .bar { width: 4px; background: #FFD700; border-radius: 2px; height: 4px; opacity: 0.7; }
+
+  .icons-row { display: flex; align-items: flex-end; justify-content: center; gap: 20px; margin-bottom: 0.8rem; }
+  .cake { font-size: 4.2rem; cursor: pointer; display: inline-block; animation: float 3s ease-in-out infinite; filter: drop-shadow(0 0 16px rgba(255,200,0,0.5)); transition: transform 0.2s; }
+  .cake:hover { transform: scale(1.1); }
+  .gift-wrap, .penguin-wrap { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+  .gift { font-size: 3.5rem; display: inline-block; animation: float 3s ease-in-out infinite; animation-delay: 0.8s; filter: drop-shadow(0 0 14px rgba(255,100,150,0.5)); transition: transform 0.2s; }
+  .gift:hover, .penguin:hover { transform: scale(1.1); }
+  .penguin { font-size: 3.8rem; display: inline-block; animation: float 3s ease-in-out infinite; animation-delay: 1.5s; filter: drop-shadow(0 0 14px rgba(100,200,255,0.5)); transition: transform 0.2s; }
+  .click-hint { font-size: 0.62rem; color: rgba(255,255,255,0.24); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 5px; animation: pulse 2s ease-in-out infinite; }
+
+  .stars-row { display: flex; gap: 5px; justify-content: center; margin-bottom: 1.1rem; font-size: 1rem; }
+
+  .terminal { background: #0a0a0f; border: 1px solid rgba(100,220,100,0.3); border-radius: 12px; max-width: 480px; width: 100%; margin-bottom: 1.4rem; text-align: left; overflow: hidden; box-shadow: 0 0 30px rgba(0,255,0,0.06); }
+  .terminal-bar { background: #1a1a2e; padding: 8px 14px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+  .term-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .term-dot.r { background: #ff5f57; } .term-dot.y { background: #febc2e; } .term-dot.g { background: #28c840; }
+  .term-title { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: rgba(255,255,255,0.3); margin-left: 6px; }
+  .terminal-body { padding: 1rem 1.2rem; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.8; }
+  .t-line { display: flex; flex-wrap: wrap; gap: 4px; }
+  .t-prompt { color: #4ade80; } .t-cmd { color: #fff; } .t-out { color: rgba(255,255,255,0.55); }
+  .t-gold { color: #FFD700; } .t-blue { color: #60a5fa; } .t-green { color: #4ade80; }
+  .t-cursor { display: inline-block; width: 8px; height: 14px; background: #4ade80; animation: blink 1s step-end infinite; vertical-align: middle; margin-left: 2px; }
+
+  .message-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,215,0,0.14); border-radius: 16px; padding: 1.3rem 1.7rem; max-width: 480px; width: 100%; margin-bottom: 1.5rem; text-align: left; }
+  .card-title { font-family: 'Playfair Display', serif; font-size: 0.95rem; color: #FFD700; margin-bottom: 0.9rem; text-align: center; }
+  .wishes-list { list-style: none; }
+  .wishes-list li { color: rgba(255,255,255,0.78); font-size: 0.9rem; line-height: 1.7; font-weight: 300; padding: 5px 0; display: flex; align-items: flex-start; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .wishes-list li:last-child { border-bottom: none; }
+  .wishes-list li .dot { flex-shrink: 0; }
+  .wishes-list li strong { color: #FFD700; font-weight: 400; }
+
+  .btn { background: linear-gradient(135deg, #FFD700, #FFA500); color: #0d0d1a; border: none; border-radius: 50px; padding: 0.75rem 2rem; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; box-shadow: 0 4px 20px rgba(255,165,0,0.4); font-family: 'Lato', sans-serif; }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255,165,0,0.6); }
+  .btn:active { transform: scale(0.97); }
+
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 200; align-items: center; justify-content: center; padding: 1.5rem; }
+  .modal-bg.open { display: flex; }
+  .modal { background: #131326; border: 1px solid rgba(255,215,0,0.22); border-radius: 20px; padding: 2rem; max-width: 360px; width: 100%; text-align: center; animation: popIn 0.35s cubic-bezier(0.34,1.56,0.64,1) both; }
+  .modal.linux-modal { border-color: rgba(100,220,100,0.3); background: #0a0f0a; }
+  .modal-icon { font-size: 3rem; margin-bottom: 0.8rem; }
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: #FFD700; margin-bottom: 0.4rem; }
+  .linux-modal .modal-title { color: #4ade80; }
+  .modal-subtitle { font-size: 0.72rem; color: rgba(255,255,255,0.32); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1rem; }
+  .modal-message { color: rgba(255,255,255,0.8); font-size: 0.92rem; line-height: 1.75; font-weight: 300; margin-bottom: 1.3rem; }
+  .modal-message strong { color: #FFD700; font-weight: 400; }
+  .linux-modal .modal-message strong { color: #4ade80; }
+  .modal-code { background: #000; border-radius: 8px; padding: 0.7rem 1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: #4ade80; text-align: left; margin-bottom: 1.2rem; line-height: 1.7; }
+  .modal-close { background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.28); border-radius: 50px; padding: 0.55rem 1.5rem; font-size: 0.78rem; color: #FFD700; cursor: pointer; letter-spacing: 0.08em; text-transform: uppercase; font-family: 'Lato', sans-serif; }
+  .linux-modal .modal-close { color: #4ade80; border-color: rgba(100,220,100,0.28); background: rgba(100,220,100,0.07); }
+
+  .firework-burst { position: fixed; pointer-events: none; z-index: 300; font-size: 2rem; animation: burst 1.2s ease-out forwards; }
+  .confetti-piece { position: fixed; width: 10px; height: 10px; pointer-events: none; z-index: 50; border-radius: 2px; }
+
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+  @keyframes pulse { 0%,100%{opacity:0.26} 50%{opacity:0.6} }
+  @keyframes burst { 0%{transform:scale(0) rotate(0deg);opacity:1} 60%{transform:scale(1.4) rotate(180deg);opacity:1} 100%{transform:scale(2) rotate(360deg);opacity:0} }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+  @keyframes popIn { from{transform:scale(0.6);opacity:0} to{transform:scale(1);opacity:1} }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+
+<div class="modal-bg" id="giftModal">
+  <div class="modal">
+    <div class="modal-icon">🎁</div>
+    <div class="modal-title">A gift for you, Nucora</div>
+    <div class="modal-subtitle">From your friend, with love</div>
+    <p class="modal-message">This gift is simple but real —<br><strong>a friend who showed up for you</strong> on a day you never celebrated.<br><br>That's rarer than any present you could unwrap. 🇹🇷❤️</p>
+    <button class="modal-close" onclick="closeModal('giftModal')">Close ✕</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="linuxModal">
+  <div class="modal linux-modal">
+    <div class="modal-icon">🐧</div>
+    <div class="modal-title">Nucora Linux</div>
+    <div class="modal-subtitle">kernel of the birthday boy</div>
+    <p class="modal-message">You're building your own Linux distro —<br>that's not just cool, that's <strong>legendary</strong>.<br><br>One day people will boot into <strong>Nucora Linux</strong> and not even know a birthday boy built it. 🚀</p>
+    <div class="modal-code">$ sudo apt install happiness<br>$ nucora-linux --celebrate<br><span style="color:#FFD700">✓ Birthday mode: enabled</span><br><span style="color:#60a5fa">✓ Nucora Linux v1.0 — Happy Birthday!</span></div>
+    <button class="modal-close" onclick="closeModal('linuxModal')">Close ✕</button>
+  </div>
+</div>
+
+<div class="container">
+  <div class="flag-banner"><span>🇹🇷</span><span>🎂</span><span>🐧</span><span>🎂</span><span>🇹🇷</span></div>
+  <div class="turkish-text">İyi ki doğdun, Nucora!</div>
+  <div class="translation">Happy Birthday, Nucora!</div>
+  <h1 class="title">Happy <span>Birthday</span><br>Nucora!</h1>
+  <p class="subtitle">Developer · Distro Builder · Birthday Boy</p>
+
+  <div class="dates-row">
+    <div class="date-card today"><div class="date-label">🎊 Celebrating today</div><div class="date-value">May 30, 2026</div></div>
+    <div class="date-card real"><div class="date-label">🎂 Real birthday</div><div class="date-value">August 19</div></div>
+  </div>
+
+  <div class="early-badge">Early celebration — because why wait?</div>
+
+  <div class="music-player">
+    <button class="play-btn" id="playBtn" onclick="toggleMusic()">▶️</button>
+    <div class="player-info">
+      <div class="player-title">🎮 nucora_bday_8bit.mod</div>
+      <div class="player-sub" id="playerStatus">press play to start the party</div>
+    </div>
+    <div class="visualizer" id="visualizer">
+      <div class="bar" id="b1"></div><div class="bar" id="b2"></div><div class="bar" id="b3"></div>
+      <div class="bar" id="b4"></div><div class="bar" id="b5"></div><div class="bar" id="b6"></div><div class="bar" id="b7"></div>
+    </div>
+  </div>
+
+  <div class="icons-row">
+    <div><div class="cake" onclick="explode(this)">🎂</div><div class="click-hint">tap me ✨</div></div>
+    <div class="gift-wrap" onclick="openModal('giftModal')"><div class="gift">🎁</div><div class="click-hint">open me 🎀</div></div>
+    <div class="penguin-wrap" onclick="openLinux()"><div class="penguin">🐧</div><div class="click-hint">tap tux 🖥️</div></div>
+  </div>
+
+  <div class="stars-row"><span>⭐</span><span>🌟</span><span>✨</span><span>🌟</span><span>⭐</span></div>
+
+  <div class="terminal">
+    <div class="terminal-bar">
+      <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+      <span class="term-title">nucora@nucora-linux ~ bash</span>
+    </div>
+    <div class="terminal-body">
+      <div class="t-line"><span class="t-prompt">nucora@nucora-linux</span><span class="t-cmd">:~$</span><span class="t-cmd">&nbsp;uname -a</span></div>
+      <div class="t-line"><span class="t-out">Nucora Linux 1.0 #birthday — Built with 💛 by Nucora</span></div><br>
+      <div class="t-line"><span class="t-prompt">nucora@nucora-linux</span><span class="t-cmd">:~$</span><span class="t-cmd">&nbsp;cat /etc/birthday</span></div>
+      <div class="t-line"><span class="t-gold">🎂 Happy Birthday, Nucora! August 19 forever.</span></div><br>
+      <div class="t-line"><span class="t-prompt">nucora@nucora-linux</span><span class="t-cmd">:~$</span><span class="t-cmd">&nbsp;./celebrate.sh</span></div>
+      <div class="t-line"><span class="t-green">[OK]</span><span class="t-out">&nbsp;Loading confetti module...</span></div>
+      <div class="t-line"><span class="t-green">[OK]</span><span class="t-out">&nbsp;Starting fireworks daemon...</span></div>
+      <div class="t-line"><span class="t-green">[OK]</span><span class="t-out">&nbsp;Mounting /dev/cake on /mnt/party...</span></div>
+      <div class="t-line"><span class="t-green">[OK]</span><span class="t-out">&nbsp;Loading 8-bit birthday soundtrack...</span></div>
+      <div class="t-line"><span class="t-blue">[INFO]</span><span class="t-out">&nbsp;You never celebrated before. First time!</span></div>
+      <div class="t-line"><span class="t-gold">[🎉]</span><span class="t-gold">&nbsp;Celebration successful. Have a great day!</span></div><br>
+      <div class="t-line"><span class="t-prompt">nucora@nucora-linux</span><span class="t-cmd">:~$</span><span class="t-cursor"></span></div>
+    </div>
+  </div>
+
+  <div class="message-card">
+    <div class="card-title">✨ A few wishes for you, Nucora</div>
+    <ul class="wishes-list">
+      <li><span class="dot">🌟</span><span>May every single day feel as special as your birthday — you deserve that happiness all year round.</span></li>
+      <li><span class="dot">💛</span><span>May you always be surrounded by people who celebrate you, even when you forget to celebrate yourself.</span></li>
+      <li><span class="dot">🐧</span><span>May <strong>Nucora Linux</strong> one day be on a million machines — the world needs a distro built by someone like you.</span></li>
+      <li><span class="dot">🇹🇷</span><span>May life bring you as much warmth and laughter as Turkey has to offer.</span></li>
+      <li><span class="dot">🎂</span><span>May this be the <strong>first of many birthdays</strong> you finally let yourself enjoy — you earned it, Nucora!</span></li>
+    </ul>
+  </div>
+
+  <button class="btn" onclick="launchFireworks()">🎆 Launch Fireworks!</button>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const stars = [];
+let W, H;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+resize(); window.addEventListener('resize',resize);
+for(let i=0;i<120;i++) stars.push({x:Math.random()*1400,y:Math.random()*900,r:Math.random()*1.5+0.3,a:Math.random(),speed:Math.random()*0.005+0.002});
+function drawStars(){ctx.clearRect(0,0,W,H);stars.forEach(s=>{s.a+=s.speed;const alpha=(Math.sin(s.a)+1)/2*0.8+0.1;ctx.beginPath();ctx.arc(s.x%W,s.y%H,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${alpha})`;ctx.fill();});requestAnimationFrame(drawStars);}
+drawStars();
+
+let audioCtx=null,isPlaying=false,vizInterval=null,songTimeout=null;
+const NOTE={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392.00,A4:440.00,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880.00,REST:0};
+const melody=[[NOTE.C4,0.75],[NOTE.C4,0.25],[NOTE.D4,1],[NOTE.C4,1],[NOTE.F4,1],[NOTE.E4,2],[NOTE.C4,0.75],[NOTE.C4,0.25],[NOTE.D4,1],[NOTE.C4,1],[NOTE.G4,1],[NOTE.F4,2],[NOTE.C4,0.75],[NOTE.C4,0.25],[NOTE.C5,1],[NOTE.A4,1],[NOTE.F4,1],[NOTE.E4,1],[NOTE.D4,2],[NOTE.A4,0.75],[NOTE.A4,0.25],[NOTE.A4,1],[NOTE.G4,1],[NOTE.F4,1],[NOTE.C5,2],[NOTE.REST,1]];
+const harmony=[[NOTE.E4,0.75],[NOTE.E4,0.25],[NOTE.F4,1],[NOTE.E4,1],[NOTE.A4,1],[NOTE.G4,2],[NOTE.E4,0.75],[NOTE.E4,0.25],[NOTE.F4,1],[NOTE.E4,1],[NOTE.B4,1],[NOTE.A4,2],[NOTE.E4,0.75],[NOTE.E4,0.25],[NOTE.E5,1],[NOTE.C5,1],[NOTE.A4,1],[NOTE.G4,1],[NOTE.F4,2],[NOTE.C5,0.75],[NOTE.C5,0.25],[NOTE.C5,1],[NOTE.B4,1],[NOTE.A4,1],[NOTE.D5,2],[NOTE.REST,1]];
+
+function makeOsc(actx,freq,type,startTime,duration,gain=0.18){if(freq===0)return null;const osc=actx.createOscillator();const g=actx.createGain();osc.type=type;osc.frequency.setValueAtTime(freq,startTime);g.gain.setValueAtTime(0,startTime);g.gain.linearRampToValueAtTime(gain,startTime+0.01);g.gain.linearRampToValueAtTime(gain*0.6,startTime+duration*0.5);g.gain.linearRampToValueAtTime(0,startTime+duration-0.01);osc.connect(g);g.connect(actx.destination);osc.start(startTime);osc.stop(startTime+duration);return osc;}
+
+function playChiptune(actx){
+  const bpm=112,beat=60/bpm;
+  const playTrack=(track,type,gainVal)=>{let time=actx.currentTime+0.1;track.forEach(([freq,beats])=>{const dur=beats*beat;makeOsc(actx,freq,type,time,dur*0.92,gainVal);time+=dur;});return time;};
+  const endTime=playTrack(melody,'square',0.15);
+  playTrack(harmony,'triangle',0.09);
+  const totalBeats=melody.reduce((s,[,b])=>s+b,0);
+  for(let b=0;b<totalBeats;b+=1){const bt=actx.currentTime+0.1+b*beat;const buf=actx.createBuffer(1,actx.sampleRate*0.08,actx.sampleRate);const data=buf.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/data.length,3);const src=actx.createBufferSource();src.buffer=buf;const g=actx.createGain();g.gain.setValueAtTime(0.18,bt);g.gain.linearRampToValueAtTime(0,bt+0.08);src.connect(g);g.connect(actx.destination);src.start(bt);}
+  return(endTime-actx.currentTime)*1000;
+}
+
+function startViz(){const bars=['b1','b2','b3','b4','b5','b6','b7'];vizInterval=setInterval(()=>{bars.forEach(id=>{document.getElementById(id).style.height=(isPlaying?(4+Math.random()*20):4)+'px';});},80);}
+function stopViz(){clearInterval(vizInterval);['b1','b2','b3','b4','b5','b6','b7'].forEach(id=>{document.getElementById(id).style.height='4px';});}
+function loopSong(){if(!isPlaying)return;const dur=playChiptune(audioCtx);songTimeout=setTimeout(loopSong,dur-200);}
+function toggleMusic(){
+  if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  if(!isPlaying){isPlaying=true;document.getElementById('playBtn').textContent='⏸️';document.getElementById('playerStatus').textContent='♪ playing — nucora linux birthday mix';startViz();loopSong();}
+  else{isPlaying=false;clearTimeout(songTimeout);document.getElementById('playBtn').textContent='▶️';document.getElementById('playerStatus').textContent='press play to start the party';stopViz();audioCtx.suspend();}
+}
+
+function openModal(id){document.getElementById(id).classList.add('open');launchConfetti(20);}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function openLinux(){openModal('linuxModal');const emojis=['🐧','💻','🖥️','⌨️'];for(let i=0;i<6;i++)setTimeout(()=>{const b=document.createElement('div');b.className='firework-burst';b.textContent=emojis[Math.floor(Math.random()*emojis.length)];b.style.left=(10+Math.random()*80)+'vw';b.style.top=(10+Math.random()*50)+'vh';b.style.fontSize='1.8rem';document.body.appendChild(b);setTimeout(()=>b.remove(),1300);},i*120);}
+
+const emojiBursts=['🎉','✨','🌟','💫','🎊','⭐','🥳','💛'];
+function explode(el){el.style.animation='none';el.style.transform='scale(1.3) rotate(-10deg)';setTimeout(()=>{el.style.transform='';el.style.animation='float 3s ease-in-out infinite';},200);const rect=el.getBoundingClientRect();const cx=rect.left+rect.width/2;const cy=rect.top+rect.height/2;for(let i=0;i<8;i++){const b=document.createElement('div');b.className='firework-burst';b.textContent=emojiBursts[Math.floor(Math.random()*emojiBursts.length)];const angle=(i/8)*Math.PI*2;const dist=80+Math.random()*60;b.style.left=(cx+Math.cos(angle)*dist-20)+'px';b.style.top=(cy+Math.sin(angle)*dist-20)+'px';document.body.appendChild(b);setTimeout(()=>b.remove(),1300);}launchConfetti(20);}
+
+const confettiColors=['#FFD700','#FF6B6B','#4ECDC4','#45B7D1','#FFA500','#FF69B4','#4ade80','#DDA0DD'];
+function launchConfetti(count){for(let i=0;i<count;i++)setTimeout(()=>{const c=document.createElement('div');c.className='confetti-piece';c.style.left=(Math.random()*100)+'vw';c.style.top='-10px';c.style.background=confettiColors[Math.floor(Math.random()*confettiColors.length)];c.style.transform=`rotate(${Math.random()*360}deg)`;const dur=2000+Math.random()*2000;c.style.transition=`top ${dur}ms ease-in`;document.body.appendChild(c);requestAnimationFrame(()=>{c.style.top='110vh';});setTimeout(()=>c.remove(),dur+100);},i*60);}
+function launchFireworks(){launchConfetti(60);const emojis=['🎆','🎇','✨','🌟','💥','🎊','🥳','🎉','🐧'];for(let i=0;i<14;i++)setTimeout(()=>{const b=document.createElement('div');b.className='firework-burst';b.textContent=emojis[Math.floor(Math.random()*emojis.length)];b.style.left=(10+Math.random()*80)+'vw';b.style.top=(10+Math.random()*60)+'vh';b.style.fontSize=(1.5+Math.random()*2)+'rem';document.body.appendChild(b);setTimeout(()=>b.remove(),1300);},i*140);}
+
+setTimeout(()=>launchConfetti(30),800);
+</script>
+</body>
+</html>
